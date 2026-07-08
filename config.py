@@ -1,0 +1,2 @@
+SYMBOL = "SOL/USDT"
+TIMEFRAME = "15m"

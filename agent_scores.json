@@ -1,0 +1,80 @@
+{
+  "NewsAgent": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "TechnicalAgent": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "SentimentAgent": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "VolumeAgent": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "PatternsAgent": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "crypto-trader": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "market-scanner": {
+    "score": 1,
+    "correct": 2,
+    "wrong": 1,
+    "total": 3
+  },
+  "technical-analyst": {
+    "score": 1,
+    "correct": 2,
+    "wrong": 1,
+    "total": 3
+  },
+  "news-sentiment": {
+    "score": 1,
+    "correct": 2,
+    "wrong": 1,
+    "total": 3
+  },
+  "signal-aggregator": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "liquidity-analyst": {
+    "score": 1,
+    "correct": 2,
+    "wrong": 1,
+    "total": 3
+  },
+  "AnalystAgent": {
+    "score": 0,
+    "correct": 0,
+    "wrong": 0,
+    "total": 0
+  },
+  "debate-moderator": {
+    "score": 1,
+    "correct": 2,
+    "wrong": 1,
+    "total": 3
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "crypto-trader",
+  "instructions": ["AGENTS.md"],
+  "agent": {
+    "crypto-trader": {
+      "description": "Главный AI-трейдер. Координирует subagent-ов и выдаёт финальное торговое решение.",
+      "mode": "primary"
+    },
+    "market-scanner": {
+      "description": "Получает реальные рыночные данные OHLCV через Binance API (ccxt). Возвращает цену, объём, тренд.",
+      "mode": "subagent",
+      "permission": { "bash": "allow", "read": "allow" }
+    },
+    "technical-analyst": {
+      "description": "AI-технический анализ графика: тренды, поддержка/сопротивление, свечные паттерны, multi-timeframe. Решает: LONG/SHORT/NEUTRAL.",
+      "mode": "subagent",
+      "permission": { "bash": "allow", "read": "allow" }
+    },
+    "news-sentiment": {
+      "description": "Анализирует новости и настроения рынка через webfetch. Оценивает тональность и фундаментальные события.",
+      "mode": "subagent",
+      "permission": { "webfetch": "allow", "bash": "allow", "read": "allow" }
+    },
+    "signal-aggregator": {
+      "description": "Собирает мнения всех subagent-ов (включая liquidity, funding, onchain), оценивает консенсус, управляет рисками. Выдаёт финальный сигнал.",
+      "mode": "subagent",
+      "permission": { "read": "allow" }
+    },
+    "liquidity-analyst": {
+      "description": "Анализирует глубину стакана (order book), спред и ликвидность через Binance. Оценка SAFE/CAUTION/DANGEROUS.",
+      "mode": "subagent",
+      "permission": { "bash": "allow", "read": "allow" }
+    },
+    "debate-moderator": {
+      "description": "Модерирует дебат между Bull Researcher (LONG) и Bear Researcher (SHORT). Взвешивает аргументы, выдаёт вердикт перед финальным решением.",
+      "mode": "subagent",
+      "permission": { "read": "allow" }
+    }
+  }
+}

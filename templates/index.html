@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Crypto Trading</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0d0e17;color:#e1e4e8;min-height:100vh}
+.wrap{max-width:1400px;margin:0 auto;padding:12px}
+.top{background:linear-gradient(135deg,#11131f,#1a1040);padding:14px 20px;border-bottom:1px solid #1e2040;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h1{font-size:16px;background:linear-gradient(90deg,#00d4ff,#7b2ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top .info{font-size:11px;color:#6b6f83}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.full{grid-column:1/-1}
+.card{background:#11131f;border-radius:10px;padding:14px;border:1px solid #1e2040;margin-bottom:12px}
+.ctitle{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#6b6f83;font-weight:600;margin-bottom:10px}
+
+.score-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.agent-card{background:#0d0f1a;border-radius:8px;padding:10px;text-align:center;border:1px solid #1e2040}
+.agent-card .name{font-size:11px;color:#8b8fa3}
+.agent-card .score{font-size:20px;font-weight:700;margin:2px 0}
+.agent-card .score.pos{color:#22c55e}
+.agent-card .score.neg{color:#ef4444}
+.agent-card .score.neu{color:#8b8fa3}
+.agent-card .meta{font-size:10px;color:#6b6f83}
+
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rec{background:#0d0f1a;border-radius:8px;padding:12px;border:1px solid #1e2040;position:relative}
+.rec.r1{border-color:#f59e0b}
+.rec.r2{border-color:#6b7280}
+.rec.r3{border-color:#8b5cf6}
+.rec .sym{font-size:17px;font-weight:700}
+.rec .pr{font-size:12px;color:#8b8fa3;margin:2px 0 6px}
+.rec .sig{font-size:20px;font-weight:700;margin:2px 0}
+.rec .dir{display:inline-block;padding:1px 7px;border-radius:3px;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle}
+.rec .dir.long{background:#22c55e22;color:#22c55e}
+.rec .dir.short{background:#ef444422;color:#ef4444}
+.rec .info{font-size:10px;color:#6b6f83;margin:4px 0;line-height:1.3}
+.rec .tags{display:flex;gap:3px;flex-wrap:wrap;margin:4px 0}
+.rec .tags span{font-size:9px;padding:2px 5px;border-radius:2px;background:#1a1d2e;border:1px solid #2d2d4a}
+.rec .tags .pos{color:#22c55e;border-color:#22c55e44}
+.rec .tags .neg{color:#ef4444;border-color:#ef444444}
+.btn-ex{width:100%;padding:8px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;transition:all .2s;color:#fff}
+.btn-ex.long{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.btn-ex.short{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.btn-ex:hover{opacity:.85}
+.btn-ex:disabled{background:#2d2d4a;color:#6b6f83;cursor:not-allowed}
+
+.atrades{display:grid;grid-template-columns:1fr;gap:8px}
+.atrade{background:linear-gradient(135deg,#0d0f1a,#1a1040);border:1px solid #7b2ff7;border-radius:8px;padding:10px;text-align:center;position:relative}
+.atrade .big{font-size:14px;font-weight:700}
+.atrade .price{font-size:22px;font-weight:700;margin:2px 0}
+.atrade .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0}
+.atrade .grid .l{font-size:8px;color:#8b8fa3;text-transform:uppercase}
+.atrade .grid .v{font-size:13px;font-weight:700}
+.atrade .grid .v.ok{color:#22c55e}
+.atrade .grid .v.bad{color:#ef4444}
+.atrade .timer{font-size:28px;font-weight:700;margin:2px 0}
+.atrade .pair{position:absolute;top:6px;left:8px;font-size:10px;color:#8b8fa3;background:#0d0f1a;padding:2px 6px;border-radius:3px}
+.atrade .state{position:absolute;top:28px;left:8px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;background:#22c55e22;color:#22c55e}
+.atrade .state.bad{background:#ef444422;color:#ef4444}
+.atrade .cls-btn{position:absolute;top:6px;right:8px;font-size:9px;padding:2px 8px;border:none;border-radius:3px;cursor:pointer;background:#ef444444;color:#ef4444}
+.atrade .cls-btn:hover{background:#ef444466}
+.none{color:#6b6f83;font-size:13px;padding:16px;text-align:center}
+
+.sbar{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sbar .s{text-align:center}
+.sbar .s .v{font-size:20px;font-weight:700}
+.sbar .s .l{font-size:9px;color:#8b8fa3;text-transform:uppercase;margin-top:1px}
+
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:5px 8px;color:#6b6f83;border-bottom:1px solid #1e2040;font-size:9px;text-transform:uppercase}
+td{padding:5px 8px;border-bottom:1px solid #0d0f1a}
+td.ok{color:#22c55e}
+td.bad{color:#ef4444}
+
+.btn{padding:6px 14px;border:none;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;background:#2d2d4a;color:#fff}
+.btn:hover{background:#3d3d6a}
+.btn.primary{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.btn.primary:hover{background:linear-gradient(135deg,#818cf8,#a78bfa)}
+.flex{display:flex;align-items:center;gap:10px}
+.gap{gap:8px}
+.jcsb{justify-content:space-between}
+.small{font-size:10px;color:#6b6f83}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.loading{animation:pulse 1s infinite}
+</style>
+</head>
+<body>
+
+<div id="notif" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;padding:12px 20px;text-align:center;font-size:14px;font-weight:600;transition:all 0.3s"></div>
+
+<div class="top">
+  <h1>&#9650; AI Crypto Trading Terminal</h1>
+  <div class="flex">
+    <span class="small" id="statusLabel">&#9679; Ready</span>
+    <span class="small" id="updateTime">--</span>
+    <button class="btn primary" onclick="doScan()">Scan Now</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="ctitle">&#9654; Statistics</div>
+    <div class="sbar">
+      <div class="s"><div class="v" id="stTotal">0</div><div class="l">Trades</div></div>
+      <div class="s"><div class="v" id="stWins">0</div><div class="l">Wins</div></div>
+      <div class="s"><div class="v" id="stLoss">0</div><div class="l">Losses</div></div>
+      <div class="s"><div class="v" id="stRate">0%</div><div class="l">Win Rate</div></div>
+      <div class="s"><div class="v" id="stScore">--</div><div class="l">Last P&amp;L</div></div>
+      <div class="s"><div class="v" id="stActive">0</div><div class="l">Active</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="background:linear-gradient(135deg,#0d0f1a,#1a1040);border:1px solid #7b2ff7">
+    <div class="ctitle">&#9654; Portfolio <button class="btn" style="float:right;padding:2px 10px;font-size:10px" onclick="resetBalance()">Reset $100</button></div>
+    <div style="text-align:center;padding:6px 0">
+      <div class="small">Account Balance</div>
+      <div id="balEquity" style="font-size:38px;font-weight:800;color:#e1e4e8">$100.00</div>
+      <div id="balRoi" style="font-size:15px;font-weight:700;color:#22c55e">ROI 0.00%</div>
+    </div>
+    <div class="sbar" style="margin-top:8px">
+      <div class="s"><div class="v" id="balCash">$100.00</div><div class="l">Available</div></div>
+      <div class="s"><div class="v" id="balStaked">$0.00</div><div class="l">In Trades</div></div>
+      <div class="s"><div class="v" id="balStake">$10.00</div><div class="l">Per Trade (10%)</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="scoresCard">
+    <div class="ctitle">&#9654; Agent Scores (correct - wrong)</div>
+    <div class="score-grid" id="scoresGrid">
+      <div class="loading" style="text-align:center;color:#6b6f83;padding:10px">Loading...</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="card">
+        <div class="ctitle">&#9654; Top Recommendations <span class="small" id="scanCount"></span>
+          <span style="margin-left:10px">
+            Duration:
+            <select id="durationSelect" style="padding:3px 8px;border-radius:4px;border:none;background:#1a1d2e;color:#e1e4e8;font-size:11px">
+              <option value="900">15 min</option>
+              <option value="1800">30 min</option>
+              <option value="3600">1 hour</option>
+              <option value="7200">2 hours</option>
+              <option value="14400">4 hours</option>
+            </select>
+          </span>
+        </div>
+        <div id="recContainer">
+          <div class="loading none">Scanning market...</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ctitle">&#9654; Active Trades (<span id="activeCount">0</span>)</div>
+        <div id="activeContainer">
+          <div id="noActive" class="none">No active trades</div>
+          <div class="atrades" id="activeList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">&#9654; Trade History</div>
+    <div style="max-height:220px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Time</th><th>Pair</th><th>Dir</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>Result</th></tr></thead>
+        <tbody id="histBody"><tr><td colspan="7" style="text-align:center;color:#6b6f83;padding:14px">No trades</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let activeTrades = {};
+let timers = {};
+
+function showNotif(msg, color) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.background = color + '22';
+  el.style.borderBottom = '2px solid ' + color;
+  el.style.color = color;
+  setTimeout(() => {
+    el.style.opacity = '0';
+    setTimeout(() => { el.style.display = 'none'; el.style.opacity = '1'; }, 500);
+  }, 4000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadStatus();
+  doScan();
+  setInterval(loadStatus, 3000);
+  setInterval(doScan, 60000);
+});
+
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const j = await r.json();
+    if (j.status !== 'ok') return;
+
+    window._balance = j.balance || {starting_balance:100, cash:100, staked:0, equity:100, roi_pct:0, stake_per_trade:10, active_count:0};
+    renderPortfolio();
+
+    const s = j.stats || {};
+    document.getElementById('stTotal').textContent = s.total_trades || 0;
+    document.getElementById('stWins').textContent = s.wins || 0;
+    document.getElementById('stLoss').textContent = s.losses || 0;
+    document.getElementById('stRate').textContent = (s.win_rate || 0) + '%';
+
+    const h = j.history || [];
+    const tb = document.getElementById('histBody');
+    if (h.length === 0) {
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#6b6f83;padding:14px">No trades</td></tr>';
+    } else {
+      tb.innerHTML = h.slice(0,20).map(t => {
+        const ts = (t.entry_time || '').slice(11, 19);
+        const pct = t.pnl_pct != null ? (t.pnl_pct > 0 ? '+' : '') + t.pnl_pct + '%' : '--';
+        const amt = t.pnl_amount != null ? (t.pnl_amount > 0 ? '+$' : '-$') + Math.abs(t.pnl_amount).toFixed(2) : '--';
+        return `<tr>
+          <td>${ts}</td>
+          <td>${(t.symbol||'').replace('/USDT','')}</td>
+          <td class="${t.direction === 'LONG' ? 'ok' : 'bad'}">${t.direction||'?'}</td>
+          <td>$${t.entry_price.toFixed(4)}</td>
+          <td>${t.exit_price ? '$' + t.exit_price.toFixed(4) : '--'}</td>
+          <td class="${t.pnl_pct > 0 ? 'ok' : t.pnl_pct < 0 ? 'bad' : ''}">${pct}<br><span style="font-size:9px">${amt}</span></td>
+          <td class="${t.result === 'WIN' ? 'ok' : t.result === 'LOSS' ? 'bad' : ''}">${t.result||'--'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Show notification for just-closed trades
+    const closed = j.just_closed || [];
+    if (closed.length > 0) {
+      closed.forEach(tid => {
+        const t = h.find(x => x.id === tid);
+        if (t) {
+          const emoji = t.result === 'WIN' ? 'WIN' : 'LOSS';
+          const color = t.result === 'WIN' ? '#22c55e' : '#ef4444';
+          const pnl = t.pnl_pct > 0 ? '+' + t.pnl_pct + '%' : t.pnl_pct + '%';
+          showNotif(t.symbol.replace('/USDT','') + ' ' + t.direction + ' ' + emoji + ' ' + pnl, color);
+        }
+      });
+    }
+
+    if (h.length > 0 && h[0].pnl_pct != null) {
+      document.getElementById('stScore').textContent = (h[0].pnl_pct > 0 ? '+' : '') + h[0].pnl_pct + '%';
+    }
+
+    // Multiple active trades
+    const active = j.active || [];
+    document.getElementById('stActive').textContent = active.length;
+    document.getElementById('activeCount').textContent = active.length;
+
+    const list = document.getElementById('activeList');
+    const noAct = document.getElementById('noActive');
+
+    if (active.length === 0) {
+      noAct.style.display = 'block';
+      list.innerHTML = '';
+      for (const tid in timers) { clearInterval(timers[tid]); }
+      timers = {};
+      activeTrades = {};
+      if (liveInterval) { clearInterval(liveInterval); liveInterval = null; }
+    } else {
+      noAct.style.display = 'none';
+
+      // Check for removed trades
+      const newIds = new Set(active.map(t => t.id));
+      for (const tid in timers) {
+        if (!newIds.has(tid)) {
+          clearInterval(timers[tid]);
+          delete timers[tid];
+          delete activeTrades[tid];
+        }
+      }
+
+      // Build HTML
+      let html = '';
+      active.forEach(t => {
+        activeTrades[t.id] = t;
+        t._pnl = (t.pnl_pct != null) ? t.pnl_pct : 0;
+        const entry = new Date(t.entry_time);
+        const elapsed = (new Date() - entry) / 1000;
+        const duration = t.duration_seconds || 900;
+        const rem = Math.max(0, duration - elapsed);
+        const m = Math.floor(rem / 60), sec = Math.floor(rem % 60);
+        const ts = String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+        const pnlCls = t.pnl_pct > 0 ? 'ok' : t.pnl_pct < 0 ? 'bad' : '';
+
+// Start live price polling
+      if (!liveInterval) startLivePrices();
+
+      // Start timer if not already running
+      if (!timers[t.id]) {
+        const duration = t.duration_seconds || 900;
+        timers[t.id] = setInterval(() => {
+          const e2 = (new Date() - entry) / 1000;
+          const r2 = Math.max(0, duration - e2);
+          const m2 = Math.floor(r2 / 60), s2 = Math.floor(r2 % 60);
+          const el = document.getElementById('timer_' + t.id);
+          if (el) el.textContent = String(m2).padStart(2,'0') + ':' + String(s2).padStart(2,'0');
+          if (r2 <= 0) {
+            clearInterval(timers[t.id]);
+            delete timers[t.id];
+            closeTradeById(t.id);
+          }
+        }, 1000);
+      }
+
+        const disp = t.direction === 'LONG' ? 'LONG \u2191' : 'SHORT \u2193';
+        const stake = t.stake || 0;
+        const val = t.stake_value != null ? t.stake_value : stake;
+        const pnlAmt = t.pnl_amount != null ? t.pnl_amount : 0;
+        const pnlAmtCls = pnlAmt > 0 ? 'ok' : pnlAmt < 0 ? 'bad' : '';
+        const stateTxt = pnlAmt > 0.001 ? 'IN PROFIT' : pnlAmt < -0.001 ? 'IN LOSS' : 'BREAKEVEN';
+        const stateCls = pnlAmt > 0.001 ? 'ok' : pnlAmt < -0.001 ? 'bad' : '';
+        html += '<div class="atrade">';
+        html += '<div class="pair">' + t.symbol.replace('/USDT','') + ' ' + disp + '</div>';
+        html += '<div class="state ' + stateCls + '" id="state_' + t.id + '">' + stateTxt + '</div>';
+        html += '<button class="cls-btn" onclick="closeTradeById(\'' + t.id + '\')">X</button>';
+        html += '<div class="price" id="aPrice_' + t.id + '">$' + (t.live_price || t.exit_price || t.entry_price).toFixed(4) + '</div>';
+        html += '<div class="grid">';
+        html += '<div><div class="l">Stake</div><div class="v">$' + stake.toFixed(2) + '</div></div>';
+        html += '<div><div class="l">Value</div><div class="v" id="val_' + t.id + '">$' + val.toFixed(2) + '</div></div>';
+        html += '<div><div class="l">P&amp;L $</div><div class="v ' + pnlAmtCls + '" id="pnlamt_' + t.id + '">' + (pnlAmt > 0 ? '+' : '') + pnlAmt.toFixed(2) + '</div></div>';
+        html += '</div>';
+        html += '<div class="grid" style="margin-top:4px">';
+        html += '<div><div class="l">Entry</div><div class="v">$' + t.entry_price.toFixed(4) + '</div></div>';
+        html += '<div><div class="l">Current</div><div class="v" id="cur_' + t.id + '">$' + (t.live_price || t.exit_price || t.entry_price).toFixed(4) + '</div></div>';
+        html += '<div><div class="l">P&amp;L %</div><div class="v ' + pnlCls + '" id="pnl_' + t.id + '">' + (t.pnl_pct != null ? (t.pnl_pct > 0 ? '+' : '') + t.pnl_pct + '%' : '--') + '</div></div>';
+        html += '</div>';
+        html += '<div class="timer" id="timer_' + t.id + '">' + ts + '</div>';
+        html += '</div>';
+      });
+      list.innerHTML = html;
+    }
+  } catch(e) {}
+}
+
+// Live prices for active trades
+let liveInterval = null;
+
+function startLivePrices() {
+  if (liveInterval) clearInterval(liveInterval);
+  liveInterval = setInterval(updateLivePrices, 2000);
+}
+
+async function updateLivePrices() {
+  const ids = Object.keys(activeTrades);
+  if (ids.length === 0) return;
+  const symbols = ids.map(id => activeTrades[id].symbol).filter(Boolean);
+  const unique = [...new Set(symbols)];
+  if (unique.length === 0) return;
+  try {
+    const r = await fetch('/api/live_prices?symbols=' + encodeURIComponent(unique.join(',')));
+    const j = await r.json();
+    if (j.status !== 'ok') return;
+    const prices = j.prices || {};
+    for (const tid of ids) {
+      const t = activeTrades[tid];
+      if (!t) continue;
+      const cur = prices[t.symbol];
+      if (!cur) continue;
+      t.exit_price = cur;
+      const entry = t.entry_price;
+      let pnl = ((cur / entry) - 1) * 100;
+      if (t.direction === 'SHORT') pnl = -pnl;
+      pnl = Math.round(pnl * 100) / 100;
+
+      const curEl = document.getElementById('cur_' + tid);
+      const pnlEl = document.getElementById('pnl_' + tid);
+      const prEl = document.getElementById('aPrice_' + tid);
+      const valEl = document.getElementById('val_' + tid);
+      const pnlAmtEl = document.getElementById('pnlamt_' + tid);
+      const stateEl = document.getElementById('state_' + tid);
+      t._pnl = pnl;
+      const stake = t.stake || 0;
+      const pnlAmt = stake * pnl / 100;
+      if (curEl) curEl.textContent = '$' + cur.toFixed(4);
+      if (prEl) prEl.textContent = '$' + cur.toFixed(4);
+      if (pnlEl) {
+        pnlEl.textContent = (pnl > 0 ? '+' : '') + pnl + '%';
+        pnlEl.className = 'v ' + (pnl > 0 ? 'ok' : pnl < 0 ? 'bad' : '');
+      }
+      if (valEl) valEl.textContent = '$' + (stake + pnlAmt).toFixed(2);
+      if (pnlAmtEl) {
+        pnlAmtEl.textContent = (pnlAmt > 0 ? '+' : '') + pnlAmt.toFixed(2);
+        pnlAmtEl.className = 'v ' + (pnlAmt > 0 ? 'ok' : pnlAmt < 0 ? 'bad' : '');
+      }
+      if (stateEl) {
+        if (pnlAmt > 0.001) { stateEl.textContent = 'IN PROFIT'; stateEl.className = 'state ok'; }
+        else if (pnlAmt < -0.001) { stateEl.textContent = 'IN LOSS'; stateEl.className = 'state bad'; }
+        else { stateEl.textContent = 'BREAKEVEN'; stateEl.className = 'state'; }
+      }
+    }
+    renderPortfolio();
+  } catch(e) {}
+}
+
+function renderPortfolio() {
+  const b = window._balance || {starting_balance:100, cash:100, stake_per_trade:10};
+  let staked = 0;
+  for (const tid in activeTrades) {
+    const t = activeTrades[tid];
+    const stake = t.stake || 0;
+    const pnl = t._pnl || 0;
+    staked += stake * (1 + pnl / 100);
+  }
+  const equity = b.cash + staked;
+  const roi = b.starting_balance ? (equity - b.starting_balance) / b.starting_balance * 100 : 0;
+  const eqEl = document.getElementById('balEquity');
+  const roiEl = document.getElementById('balRoi');
+  const cashEl = document.getElementById('balCash');
+  const stakedEl = document.getElementById('balStaked');
+  const stakeEl = document.getElementById('balStake');
+  if (cashEl) cashEl.textContent = '$' + b.cash.toFixed(2);
+  if (stakedEl) stakedEl.textContent = '$' + staked.toFixed(2);
+  if (stakeEl) stakeEl.textContent = '$' + b.stake_per_trade.toFixed(2);
+  if (eqEl) {
+    eqEl.textContent = '$' + equity.toFixed(2);
+    eqEl.style.color = roi >= 0 ? '#e1e4e8' : '#ef4444';
+  }
+  if (roiEl) {
+    roiEl.textContent = 'ROI ' + (roi > 0 ? '+' : '') + roi.toFixed(2) + '%';
+    roiEl.style.color = roi >= 0 ? '#22c55e' : '#ef4444';
+  }
+}
+
+async function resetBalance() {
+  if (!confirm('Reset portfolio to $100 and clear all trades?')) return;
+  try {
+    const r = await fetch('/api/reset_balance', {method:'POST'});
+    const j = await r.json();
+    if (j.status === 'ok') { window._balance = j.balance; renderPortfolio(); loadStatus(); }
+  } catch(e) {}
+}
+
+async function loadScores() {
+  try {
+    const r = await fetch('/api/scores');
+    const j = await r.json();
+    if (j.status !== 'ok') return;
+    const scores = j.scores || {};
+    const grid = document.getElementById('scoresGrid');
+    let html = '';
+    let hasData = false;
+    for (const [name, data] of Object.entries(scores)) {
+      if (data.total > 0) hasData = true;
+      const net = data.score || 0;
+      const cls = net > 0 ? 'pos' : net < 0 ? 'neg' : 'neu';
+      html += '<div class="agent-card">';
+      html += '<div class="name">' + name + '</div>';
+      html += '<div class="score ' + cls + '">' + (net > 0 ? '+' : '') + net + '</div>';
+      html += '<div class="meta">' + (data.correct || 0) + 'W / ' + (data.wrong || 0) + 'L / ' + (data.total || 0) + 'T</div>';
+      html += '</div>';
+    }
+    if (!hasData) {
+      html = '<div style="text-align:center;color:#6b6f83;padding:10px;font-size:12px">No agent scores yet. Execute trades to track.</div>';
+    }
+    grid.innerHTML = html;
+  } catch(e) {}
+}
+
+async function doScan() {
+  document.getElementById('statusLabel').textContent = '\u25cf Scanning...';
+  document.getElementById('statusLabel').style.color = '#eab308';
+  try {
+    const r = await fetch('/api/recommend');
+    const j = await r.json();
+    document.getElementById('statusLabel').textContent = '\u25cf Ready';
+    document.getElementById('statusLabel').style.color = '#22c55e';
+    document.getElementById('updateTime').textContent = new Date().toLocaleTimeString();
+    if (j.status === 'ok') {
+      renderRecs(j.recommendations);
+      document.getElementById('scanCount').textContent = '(' + (j.total_scanned || 0) + ' scanned)';
+    }
+    loadScores();
+  } catch(e) {
+    document.getElementById('statusLabel').textContent = '\u25cf Error';
+    document.getElementById('statusLabel').style.color = '#ef4444';
+  }
+}
+
+function renderRecs(recs) {
+  const cont = document.getElementById('recContainer');
+  if (!recs || recs.length === 0) {
+    cont.innerHTML = '<div class="none">No setups found</div>';
+    return;
+  }
+  let html = '<div class="recs">';
+  recs.forEach((r, i) => {
+    const d = r.direction === 'LONG' ? 'long' : 'short';
+    const dl = r.direction === 'LONG' ? 'LONG \u2191' : 'SHORT \u2193';
+    const sc = r.signal > 0 ? '#22c55e' : '#ef4444';
+    let tags = '';
+    (r.reasons || []).forEach(f => {
+      const c = f.includes('up') || f.includes('support') ? 'pos' : f.includes('down') || f.includes('resist') ? 'neg' : '';
+      tags += '<span class="' + c + '">' + f + '</span>';
+    });
+    html += '<div class="rec r' + (i+1) + '">';
+    html += '<div class="sym">' + r.symbol.replace('/USDT','') + ' <span class="dir ' + d + '">' + dl + '</span></div>';
+    html += '<div class="pr">$' + r.price.toFixed(4) + '</div>';
+    html += '<div class="sig" style="color:' + sc + '">' + (r.signal > 0 ? '+' : '') + r.signal.toFixed(4) + '</div>';
+    html += '<div class="info">Conf: ' + (r.confidence * 100).toFixed(0) + '% | ' + r.low_30.toFixed(2) + ' - ' + r.high_30.toFixed(2) + '</div>';
+    html += '<div class="tags">' + tags + '</div>';
+    html += '<button class="btn-ex ' + d + '" onclick="exec(' + i + ')">EXECUTE ' + r.direction + '</button>';
+    html += '</div>';
+    window['_r' + i] = r;
+  });
+  html += '</div>';
+  cont.innerHTML = html;
+}
+
+async function exec(idx) {
+  const r = window['_r' + idx];
+  if (!r) return;
+  const duration = r.duration_seconds || parseInt(document.getElementById('durationSelect').value);
+  if (!confirm('Execute ' + r.direction + ' on ' + r.symbol + ' at $' + r.price.toFixed(4) + '?\n' + (duration/60) + ' min trade.')) return;
+  try {
+    const res = await fetch('/api/execute', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({symbol: r.symbol, direction: r.direction, entry_price: r.price, signal: r.signal, confidence: r.confidence, duration_seconds: parseInt(duration)})
+    });
+    const j = await res.json();
+    if (j.status === 'ok') {
+      loadStatus();
+      doScan();
+    }
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function closeTradeById(tid) {
+  try {
+    const res = await fetch('/api/close_trade', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({trade_id: tid, force: true})
+    });
+    const j = await res.json();
+    if (j.status === 'ok') {
+      if (timers[tid]) { clearInterval(timers[tid]); delete timers[tid]; }
+      delete activeTrades[tid];
+      loadStatus();
+      doScan();
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function closeActive() {
+  const ids = Object.keys(activeTrades);
+  if (ids.length === 0) return;
+  for (const tid of ids) {
+    await closeTradeById(tid);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+{
+  "history": [
+    {
+      "id": "trade_1783492958_LDOUSDT",
+      "symbol": "LDO/USDT",
+      "direction": "LONG",
+      "entry_price": 0.3172,
+      "entry_time": "2026-07-08T10:42:38.265590",
+      "close_time": "2026-07-08T14:42:38.404025",
+      "exit_price": 0.3128,
+      "signal": 0.57,
+      "confidence": 0.57,
+      "agents": {
+        "market-scanner": {
+          "signal": 0.6,
+          "confidence": 0.6
+        },
+        "technical-analyst": {
+          "signal": 1.0,
+          "confidence": 0.52
+        },
+        "news-sentiment": {
+          "signal": 1.0,
+          "confidence": 0.65
+        },
+        "liquidity-analyst": {
+          "signal": 1.0,
+          "confidence": 0.9
+        },
+        "debate-moderator": {
+          "signal": 1.0,
+          "confidence": 0.57
+        }
+      },
+      "status": "CLOSED",
+      "result": "LOSS",
+      "duration_seconds": 14400,
+      "stake": 10.0,
+      "remaining_seconds": 1,
+      "elapsed_seconds": 14398,
+      "pnl_pct": -1.39,
+      "pnl_amount": -0.14,
+      "stake_value": 9.86
+    },
+    {
+      "id": "trade_1783492960_APEUSDT",
+      "symbol": "APE/USDT",
+      "direction": "LONG",
+      "entry_price": 0.1466,
+      "entry_time": "2026-07-08T10:42:40.615997",
+      "close_time": "2026-07-08T14:42:41.427944",
+      "exit_price": 0.1507,
+      "signal": 0.58,
+      "confidence": 0.58,
+      "agents": {
+        "market-scanner": {
+          "signal": 0.55,
+          "confidence": 0.55
+        },
+        "technical-analyst": {
+          "signal": 1.0,
+          "confidence": 0.62
+        },
+        "news-sentiment": {
+          "signal": 1.0,
+          "confidence": 0.6
+        },
+        "liquidity-analyst": {
+          "signal": 1.0,
+          "confidence": 0.9
+        },
+        "debate-moderator": {
+          "signal": 1.0,
+          "confidence": 0.58
+        }
+      },
+      "status": "CLOSED",
+      "result": "WIN",
+      "duration_seconds": 14400,
+      "stake": 10.0,
+      "remaining_seconds": 1,
+      "elapsed_seconds": 14398,
+      "pnl_pct": 2.8,
+      "pnl_amount": 0.28,
+      "stake_value": 10.28
+    },
+    {
+      "id": "trade_1783492963_KMNOUSDT",
+      "symbol": "KMNO/USDT",
+      "direction": "LONG",
+      "entry_price": 0.02104,
+      "entry_time": "2026-07-08T10:42:43.451493",
+      "close_time": "2026-07-08T14:42:44.612028",
+      "exit_price": 0.02124,
+      "signal": 0.61,
+      "confidence": 0.61,
+      "agents": {
+        "market-scanner": {
+          "signal": 0.6,
+          "confidence": 0.6
+        },
+        "technical-analyst": {
+          "signal": 1.0,
+          "confidence": 0.8
+        },
+        "news-sentiment": {
+          "signal": 0.3,
+          "confidence": 0.45
+        },
+        "liquidity-analyst": {
+          "signal": 1.0,
+          "confidence": 0.9
+        },
+        "debate-moderator": {
+          "signal": 1.0,
+          "confidence": 0.66
+        }
+      },
+      "status": "CLOSED",
+      "result": "WIN",
+      "duration_seconds": 14400,
+      "stake": 10.0,
+      "remaining_seconds": 0,
+      "elapsed_seconds": 14399,
+      "pnl_pct": 0.95,
+      "pnl_amount": 0.1,
+      "stake_value": 10.1
+    }
+  ]
+}
